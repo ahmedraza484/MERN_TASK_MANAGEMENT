@@ -9,7 +9,9 @@ const generateToken = (user, message, statusCode, res) => {
   res.status(statusCode)
     .cookie('userToken', token, {
       expires: new Date(Date.now() + process.env.COOKIE_EXPIRES * 24 * 60 * 60 * 1000),
-      httpOnly: true
+      httpOnly: true,
+      sameSite: "none",
+
     })
     .json({
       success: true,
@@ -57,4 +59,19 @@ const login = asyncHandler(async (req, res, next) => {
 
 })
 
-export { register, login };
+const getUserDetails = asyncHandler(async (req, res, next) => {
+  const user = req.user;
+  res.status(200).json({
+    success: true,
+    user
+  })
+})
+
+const logout = asyncHandler(async (req, res, next) => {
+  res.clearCookie("userToken").json({
+    success: true,
+    message: "User logged out successfully!"
+  })
+})
+
+export { register, login, getUserDetails, logout };
